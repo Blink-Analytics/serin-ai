@@ -89,6 +89,8 @@ email connection or another mail provider.
   always the same thing as text: recipient, subject and the whole message, plus
   whether an account will be created and when the link expires) — show it to the
   recruiter and only call again with `confirm=true` after an explicit yes. A candidate who already applied is refused.
+  When the people came from a sourcing list (`../serin-candidate-sourcing/SKILL.md`), end the
+  confirmation message by asking whether to source more candidates for this job.
   **Ask about labels** before confirming and pass `label_ids` (`[]` for none) -
   see "Ask about labels" above. `application_deadline_at` (ISO, future, not
   later than the job's) is when the invite link expires. Requires permission to

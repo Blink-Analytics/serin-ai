@@ -98,6 +98,10 @@ Tools: `get_organization_details`, `update_organization_details`,
     or `Private` (only candidates you invite, and the organization's members,
     can open it; pre-application answers never auto-reject). **Ask the
     recruiter** - don't silently keep the default.
+  - `resume_threshold` — 0-100 (default 0): the minimum resume score a
+    prospect's screened resume must reach before `invite_prospect` will invite
+    them; 0 lets every prospect through. **Ask the recruiter** and offer a
+    suggestion if they are unsure - don't silently keep 0.
   - `interview_custom_questions` — optional `{question, evaluationHints,
     difficulty, importance}` items Serin asks live. Limit by duration: 3 (up to
     20 min), 6 (up to 40), 9 (up to 60). Weak prompts such as a bare topic are
@@ -154,7 +158,8 @@ Tools: `get_organization_details`, `update_organization_details`,
 2. Draft `details` from the recruiter's posting. Ask about anything essential
    the posting doesn't say (employment type, location, salary, interview duration, 
    job domain, experience in years) instead of assuming — and **ask whether the job 
-   is Public or Private** (see `job_visibility` above).
+   is Public or Private** (see `job_visibility` above) **and what resume
+   threshold to set** (see `resume_threshold` above).
 3. ONSITE/HYBRID: `search_locations(query)`, confirm the city with the
    recruiter when several match, and put the chosen `place_id` in
    `details.location`.

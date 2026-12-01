@@ -10,7 +10,7 @@
     {
       "name": "serin-mcp",
       "source": "./",
-      "description": "Manage Serin recruiting workflows: jobs, applications, interview evaluations and candidate outreach."
+      "description": "Manage Serin recruiting workflows: jobs, applications, interview evaluations, candidate sourcing and outreach."
     }
   ]
 }

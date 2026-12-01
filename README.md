@@ -2,7 +2,8 @@
 
 This repo holds the plugins that connect AI agents (Claude Code, Codex / ChatGPT,
 OpenCode, Cursor and others) to the **Serin MCP server**, Serin's recruiting
-tools for jobs, applicants, interview evaluations and candidate outreach.
+tools for jobs, applicants, interview evaluations, candidate sourcing, outreach
+and web search.
 
 The server itself lives in [`serin_mcp`](https://github.com/Blink-Analytics/serin_mcp)
 and runs at `https://mcp.serin-ai.com/mcp`. This repo contains no server code.
@@ -107,6 +108,6 @@ your client reads skills from.
 | `skills/` | Every agent. **The single source of truth for skills** |
 | `.claude-plugin/marketplace.json`, `.claude-plugin/plugin.json`, `.mcp.json` | Claude Code |
 | `.cursor-plugin/plugin.json`, `.cursor-plugin/marketplace.json`, `mcp.json` | Cursor |
-| `openai/plugin.json`, `openai/mcp.json` | Codex / ChatGPT, packed by `scripts/build_openai_zip.py` |
+| `openai/plugin.json`, `openai/mcp.json` | Codex / ChatGPT plugin manifest |
 | `opencode/opencode.json` | OpenCode config snippet |
 | `assets/icon.png` | Plugin icon (Claude listing + OpenAI package) |
