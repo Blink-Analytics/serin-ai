@@ -1,6 +1,6 @@
 ---
 name: using-serin-mcp
-description: Start here for Serin - authentication, the rules every tool follows, and which module skill (jobs, applications, evaluations, candidate outreach) to read before using a tool
+description: Start here for Serin - authentication, the rules every tool follows, and which module skill (jobs, applications, evaluations, candidate outreach, web search) to read before using a tool
 ---
 
 # Using Serin
@@ -8,7 +8,11 @@ description: Start here for Serin - authentication, the rules every tool follows
 Serin exposes org-side recruiting tools for the Serin platform: job posting
 management, applicant review, interview analysis, and the application
 pipeline. Every tool call is scoped to the caller's own organization - there
-is no way to read or write another org's data.
+is no way to read or write another org's data. The one deliberate exception is
+candidate sourcing (`search_serin_candidates`, `read_candidate_resumes`): it
+finds candidates on Serin who agreed to be found (plus your own organization's
+past applicants), and says only that someone applied to a similar role
+elsewhere, never which company or job.
 
 This is the entry point. The tools are documented in module skills; **read the
 module for the job at hand before calling its tools** (they are separate
@@ -16,10 +20,23 @@ resources so you only load what you need):
 
 | Module | Read it for | Tools |
 |---|---|---|
+| `../using-serin-mcp/SKILL.md` (this guide) | Reading any of these guides as a tool call, for clients that can't read resources | `get_serin_skill` |
 | `../serin-jobs/SKILL.md` | Posting, editing and removing jobs; generating interview objectives; the organization profile | `get_organization_details`, `update_organization_details`, `search_locations`, `list_organization_jobs`, `get_job_details`, `create_job`, `update_job`, `delete_job` |
 | `../serin-applications/SKILL.md` | Reviewing applicants, changing status/labels/deadlines, acting on many at once, managing the organization's application labels | `list_job_applications`, `get_application_detail`, `compare_candidates`, `update_application`, `bulk_update_application_status`, `bulk_update_application_labels`, `bulk_update_application_deadline`, `list_organization_labels`, `update_organization_labels`, `delete_organization_labels` |
 | `../serin-evaluations/SKILL.md` | What a score, band and integrity tier mean; interview reports, recordings, job analysis | `get_interview_session`, `get_interview_recording`, `get_job_analysis` |
+| `../serin-candidate-sourcing/SKILL.md` | Finding new candidates for a job, among Serin's own candidates (profiles, applicants to similar jobs, their resumes) and on public profiles, each with an email, then asking the recruiter whom to invite | `search_serin_candidates`, `read_candidate_resumes` (also uses `get_job_details`, `get_organization_details`, `list_job_applications`, `invite_candidate`, and `exa_search` when the client has no web search of its own) |
 | `../serin-candidate-outreach/SKILL.md` | Inviting and emailing candidates, redo invitations, meetings with candidates, sourced prospects | `invite_candidate`, `send_application_email`, `redo_interview`, `schedule_meeting`, `request_resume_upload` (upload card, link only as fallback), `upload_resume_file` (called by the upload card only), `add_prospect`, `screen_prospect_resume`, `invite_prospect` |
+| `../serin-web-search/SKILL.md` | Searching the live web (companies, people, news, documentation) with page text, highlights or summaries; available to every role | `exa_search` |
+
+**Can't read MCP resources?** Many chat clients (ChatGPT, claude.ai connectors) give
+you tools only, and these guides are not among your installed skills there. Read
+any of them with the Serin tool instead:
+
+- **`get_serin_skill(name)`** - returns the text of one guide: `using-serin-mcp`
+  (this one), `serin-jobs`, `serin-applications`, `serin-evaluations`,
+  `serin-candidate-outreach` or `serin-candidate-sourcing`. Read-only. When the
+  user asks to use a Serin skill, or to source or find candidates, call it with
+  that guide's name and follow what it says, rather than saying the skill is missing.
 
 Which flows span modules:
 
@@ -27,6 +44,7 @@ Which flows span modules:
   detail, update) -> evaluations (the reasoning behind a score) -> outreach (tell
   the candidate).
 - *Create a job and invite people:* jobs -> outreach.
+- *Find new candidates for a job:* jobs (get the job) -> sourcing (Serin's own candidates first, then the web; one merged shortlist) -> outreach (invite the ones the recruiter picks).
 
 ## Authentication
 
@@ -41,7 +59,7 @@ then a consent screen on the Serin website.
   of the connection — there is no way to switch orgs mid-session; disconnect
   and reconnect (repeating consent) to pick a different org.
 
-All of the tools below require a recruiter account. They are hidden from
+All of the tools above require a recruiter account, except `exa_search` (any signed-in account). They are hidden from
 `list_tools()` for non-recruiter callers, and calling one directly by name
 returns a `ToolError` mentioning "recruiter role".
 

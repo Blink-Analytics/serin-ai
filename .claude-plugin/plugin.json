@@ -1,8 +1,8 @@
 {
   "name": "serin-ai",
   "displayName": "Serin AI",
-  "version": "1.0.1",
-  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, and candidate outreach.",
+  "version": "1.0.3",
+  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, candidate sourcing and outreach.",
   "author": {
     "name": "Serin Labs",
     "url": "https://serin-ai.com/"

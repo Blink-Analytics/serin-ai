@@ -1,11 +1,11 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "serin-mcp",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "author": {
     "name": "Serin Labs"
   },
-  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, and candidate outreach.",
+  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, candidate sourcing and outreach.",
   "keywords": [
     "recruiting",
     "jobs",
@@ -27,7 +27,7 @@
         "privacyPolicyURL": "https://serin-ai.com/privacy-ai-policy",
         "termsOfServiceURL": "https://serin-ai.com/terms",
         "shortDescription": "Manage jobs and applicants",
-        "longDescription": "Serin is an AI interviewing and recruiting platform. This plugin lets recruiters and hiring teams manage recruiting operations for their organization. Find, create, and update job postings and your organization profile; review applications and organize them with your organization's labels; compare candidates using returned interview evidence; inspect interview reports; and summarize the recruiting pipeline. Add sourced prospects with their resumes, schedule meetings with candidates, and preview candidate invitations, emails, job deletion, and bulk application changes before confirming them. Interview assessments support human review; hiring decisions remain with the recruiter. Requires a Serin recruiter account. Access is limited to the organization selected during sign-in and consent. Requested recruiting data is returned to ChatGPT or Codex to answer your request.",
+        "longDescription": "Serin is an AI interviewing and recruiting platform. This plugin lets recruiters and hiring teams manage recruiting for their organization. Find, create, and update job postings and your organization profile; review applications and organize them with your organization's labels; compare candidates using returned interview evidence; inspect interview reports; and summarize the recruiting pipeline. Source candidates from Serin's opted-in talent network and public profiles, then review the shortlist before choosing whom to invite; add sourced prospects with their resumes, schedule meetings with candidates, and preview candidate invitations, emails, job deletion, and bulk application changes before confirming them. Interview assessments support human review; hiring decisions remain with the recruiter. Requires a Serin recruiter account. Access is limited to the organization selected during sign-in and consent. Requested recruiting data is returned to ChatGPT or Codex to answer your request.",
         "defaultPrompt": [
           "Show my organization's open jobs in Serin.",
           "Help me compare applicants for my job in Serin.",
@@ -91,7 +91,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Version 1.0.1. New: manage your organization's application labels (list, create, rename, recolor, and delete with a preview showing how many applications use each label), and when inviting a candidate or adding a prospect the assistant now asks whether to add labels; recruiters can always decline. The recruiting listing, category, privacy policy (v1.6.1, Section 7A) and organization-scoped access are unchanged."
+        "release_notes": "Version 1.0.3. New: candidate sourcing now searches Serin's own candidates before the web - candidates who chose to be found by recruiters on Serin, and applicants to the organization's other similar jobs - with two read-only tools: search_serin_candidates and read_candidate_resumes (resume text for candidates in that job's pool only). Results are merged with web finds into one shortlist with source labels; the recruiter still chooses whom to invite. Applicants to other organizations' jobs appear only if they opted in, and only as 'applied to a similar role', never the organization or job. Candidates already hired through Serin are never shown. Privacy policy updated to v1.7 (Sections 6.1a and 7A). The listing, category and organization-scoped access are otherwise unchanged."
       }
     }
   }
