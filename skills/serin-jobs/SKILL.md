@@ -56,10 +56,15 @@ Tools: `get_organization_details`, `update_organization_details`,
   `get_job_analysis`; for the full job use `get_job_details`.
 - **`get_job_details(job_id)`** — everything stored for one job: settings,
   the job description (`details`), `job_description` (the recruiter's source
-  text), `job_domains`, `objectives`, `interview_custom_questions` and
-  `pre_application_questions` (with their `id`s). Shaped like the inputs of
-  `create_job`/`update_job`, so read → tweak → send back.
-- **`create_job(job_title, job_description, details, job_domains=None, experience_years=None, interview_duration=60, objectives=None, objectives_approved=False, interview_custom_questions=None, pre_application_questions=None, tags=None, job_visibility="Public", allow_poor_connectivity_retry=True, allow_resume_reupload=False, screen_recording_enabled=False, resume_threshold=0, application_deadline_at=None, job_status="draft")`**
+  text), `job_domains`, `objectives` (the ones the interview uses now),
+  `ranked_objectives` + `alternative_objectives` (the stored pool of 10 they are
+  picked from; empty for an older job without a pool), `interview_custom_questions`,
+  `pre_application_questions` (with their `id`s and a readable `filter` such as
+  "Must be Yes" or "Less than 30" - show that to the recruiter, it is not an
+  input) and `phone_calls {prescreen_call_enabled, reminder_call_enabled,
+  prescreen_applies}`. Shaped like the inputs of `create_job`/`update_job`, so
+  read → tweak → send back.
+- **`create_job(job_title, job_description, details, job_domains=None, experience_years=None, interview_duration=60, objectives=None, alternative_objectives=None, objectives_approved=False, interview_custom_questions=None, pre_application_questions=None, tags=None, job_visibility="Public", allow_poor_connectivity_retry=True, allow_resume_reupload=False, screen_recording_enabled=False, resume_threshold=0, application_deadline_at=None, job_status="draft", prescreen_call_enabled=None, reminder_call_enabled=None)`**
   — creates a complete job, equivalent to the Serin website's New Job page.
   The website runs AI steps on the recruiter's title + description;
   **you do that part yourself** (see "Create a job" below) and pass the results
@@ -87,13 +92,16 @@ Tools: `get_organization_details`, `update_organization_details`,
     Development, Supply Chain & Logistics, Administrative.
   - `experience_years` — required years (sets the job's experience filter).
   - `interview_duration` — minutes, 10-60.
-  - `objectives` — exactly **5** `{objective, importance 0-10, difficulty
-    0-10}` items (**3** when `interview_duration` is under 20), most critical
-    first. These are what the AI interviewer assesses. Generate them with
-    "Generating interview objectives" below and **review them with the
-    recruiter before saving**; the call is rejected unless
-    `objectives_approved=true`, which you may only set after the recruiter has
-    confirmed. Required to publish.
+  - `objectives` — always exactly **5** `{objective, importance 0-10,
+    difficulty 0-10}` items, the recruiter's final ranking, most critical
+    first - and `alternative_objectives`, the **5** swap-ins not picked. Both
+    are stored as the website's pool of 10; the interview uses the top **3**
+    when `interview_duration` is under 20 minutes (10-19), otherwise all 5,
+    and a later duration change switches between them automatically. These
+    are what the AI interviewer assesses. Generate them with "Generating
+    interview objectives" below and **review them with the recruiter before
+    saving**; the call is rejected unless `objectives_approved=true`, which
+    you may only set after the recruiter has confirmed. Required to publish.
   - `job_visibility` — `Public` (default; anyone with the job link can apply)
     or `Private` (only candidates you invite, and the organization's members,
     can open it; pre-application answers never auto-reject). **Ask the
@@ -106,9 +114,15 @@ Tools: `get_organization_details`, `update_organization_details`,
     difficulty, importance}` items Serin asks live. Limit by duration: 3 (up to
     20 min), 6 (up to 40), 9 (up to 60). Weak prompts such as a bare topic are
     rewritten into full questions (listed in `notes`).
-  - `pre_application_questions` — optional `{enabled, deliveryMode:
-    application|phone_call, questions: [{question, type: yes_no|numeric,
-    expectedAnswer, numericOperator: gt|lt|eq}]}`, 1-10 questions.
+  - `pre_application_questions` — optional `{enabled, questions: [{id,
+    question, type: yes_no|numeric|text, expectedAnswer, numericOperator}]}`,
+    1-10 questions when enabled, at most 3 of them `text`. See "Pre-application
+    screening" below for how the dashboard's options map to these fields.
+    (`deliveryMode` is deprecated and ignored - the phone prescreen is
+    `prescreen_call_enabled`.)
+  - `prescreen_call_enabled` / `reminder_call_enabled` — the job's phone-call
+    switches; see "Phone-call settings" below. Omitted = the defaults
+    (prescreen on, reminder off).
   - `job_status="draft"` (default) saves a draft; `"published"` requires
     `objectives` and `application_deadline_at` (ISO 8601, in the future) and
     fails if the organization already has 10 published jobs. Publishing inserts
@@ -116,18 +130,29 @@ Tools: `get_organization_details`, `update_organization_details`,
   - Saving a draft whose title matches one of *your* existing drafts in the
     organization updates that draft instead of creating a duplicate (the
     website does the same); the result's `notes` says so.
-- **`update_job(job_id, job_title=None, job_description=None, details=None, job_domains=None, experience_years=None, interview_duration=None, objectives=None, objectives_approved=False, interview_custom_questions=None, pre_application_questions=None, tags=None, job_visibility=None, allow_poor_connectivity_retry=None, allow_resume_reupload=None, screen_recording_enabled=None, resume_threshold=None, application_deadline_at=None, job_status=None, application_status=None)`**
+- **`update_job(job_id, job_title=None, job_description=None, details=None, job_domains=None, experience_years=None, interview_duration=None, objectives=None, alternative_objectives=None, objectives_approved=False, interview_custom_questions=None, pre_application_questions=None, tags=None, job_visibility=None, allow_poor_connectivity_retry=None, allow_resume_reupload=None, screen_recording_enabled=None, resume_threshold=None, application_deadline_at=None, job_status=None, application_status=None, prescreen_call_enabled=None, reminder_call_enabled=None)`**
   — edits any part of a job; only pass what you want to change (call
   `get_job_details` first).
   - `details` is a partial edit: unset fields are kept; a list or object you
     set replaces the stored one. To move an ONSITE/HYBRID job, pass a new
     `place_id` in `details.location`; without one the stored city/country stay.
-  - `objectives` replaces the whole set and needs `objectives_approved=true`
-    after the recruiter confirms the change. Shortening `interview_duration`
-    below 20 minutes without sending 3 objectives is flagged in `notes`.
+  - `objectives` (5) + `alternative_objectives` (5) replace the whole pool and
+    need `objectives_approved=true` after the recruiter confirms the change. To
+    reorder or swap one, re-send `ranked_objectives` / `alternative_objectives`
+    from `get_job_details` with the change.
+  - Changing `interview_duration` alone re-picks the objectives in use from the
+    stored pool (10 -> 20 minutes brings back the 4th and 5th; 20 -> 15 keeps
+    the top 3 and remembers the rest) - don't send objectives for it. An older
+    job saved without a pool can't switch: `notes` says so, and generating a
+    full set (5 + 5) fixes it.
   - `interview_custom_questions` / `pre_application_questions` replace the
     whole list — re-send existing questions with their `id` to keep them (ids
-    are what past interview reports refer to).
+    are what past interview reports and screening answers refer to).
+    `pre_application_questions` without `questions` keeps the stored ones:
+    `{enabled: false}` turns screening off without deleting them, `{enabled:
+    true}` turns it back on; `{enabled: false, questions: []}` removes them.
+  - `prescreen_call_enabled` / `reminder_call_enabled` — see "Phone-call
+    settings" below.
   - `job_status`: `published` runs the same checks as `create_job`; `draft`
     unpublishes and closes applications; `archived`. `application_status`
     (`open` | `closed`) opens/closes applications.
@@ -165,7 +190,8 @@ Tools: `get_organization_details`, `update_organization_details`,
    `details.location`.
 4. Generate the interview objectives with "Generating interview objectives"
    (below), show them, swap in alternatives or adjust as the recruiter asks,
-   and only then pass the final set with `objectives_approved=true`.
+   and only then pass the final 5 as `objectives`, the other 5 as
+   `alternative_objectives`, with `objectives_approved=true`.
 5. `create_job(...)` as a draft first so the recruiter can review it; when they
    are happy, `update_job(job_id, job_status="published",
    application_deadline_at=...)` (or create it published directly).
@@ -178,6 +204,60 @@ Tools: `get_organization_details`, `update_organization_details`,
 **Edit a job:**
 1. `get_job_details(job_id)`.
 2. `update_job(job_id, ...)` with only the changed parts.
+
+**Edit screening questions** (add, change, reorder, delete):
+1. `get_job_details(job_id)` — the current list with each question's `id`.
+2. `update_job(job_id, pre_application_questions={enabled: true, questions:
+   [...]})` with the **whole** new list: keep each existing question's `id`,
+   leave `id` out for new ones, drop the ones to delete; list order is the
+   order candidates see.
+
+## Pre-application screening
+
+Yes/No, numeric or free-form text questions a candidate answers before applying
+(or on the prescreen phone call). Yes/No and numeric questions each have an
+optional filter; a candidate who misses any filter fails screening. Text
+questions never filter. On a **Public** job a failed applicant is rejected
+automatically; on a **Private** job, and for invited candidates, nothing is
+auto-rejected (the result is recorded for the recruiter).
+
+| Dashboard option | Send |
+|---|---|
+| Yes/No - No filter (information only) | `type: "yes_no"`, no `expectedAnswer` |
+| Yes/No - must answer Yes | `type: "yes_no"`, `expectedAnswer: true` |
+| Yes/No - must answer No | `type: "yes_no"`, `expectedAnswer: false` |
+| Numeric - No filter (information only) | `type: "numeric"`, no `expectedAnswer` / `numericOperator` |
+| Numeric - Greater than N | `type: "numeric"`, `numericOperator: "gt"`, `expectedAnswer: N` |
+| Numeric - Less than N | `type: "numeric"`, `numericOperator: "lt"`, `expectedAnswer: N` |
+| Numeric - Equal to N | `type: "numeric"`, `numericOperator: "eq"`, `expectedAnswer: N` |
+| Text - open answer (information only) | `type: "text"`, no `expectedAnswer` / `numericOperator` |
+
+N is a number >= 0. 1-10 questions when screening is enabled, at most 3 of them
+text. A text question must be answered, but its content is not judged: a typed
+answer is up to 1,000 characters, and on the phone call it is asked once and the
+candidate's own words are saved. Ask the recruiter which filter they want when
+they don't say; "information only" is a valid answer.
+
+## Phone-call settings
+
+Two job switches (the dashboard's job settings), both shown by
+`get_job_details` under `phone_calls`:
+
+- **Prescreen Phone Call** (`prescreen_call_enabled`, on by default) — after an
+  invite, Serin's AI calls the candidate and asks the screening questions.
+  Needs enabled screening questions: turning it on without them is refused.
+  `phone_calls.prescreen_applies` says whether it will actually run.
+- **Interview Reminder Call** (`reminder_call_enabled`, off by default) — Serin
+  calls the candidate to remind them to take the interview. When the job has a
+  prescreen, only candidates who **pass** the prescreen call get it.
+
+**Whenever screening questions are being added** (to a new job, or to a job
+that had none), ask the recruiter once whether invited candidates should get
+the prescreen call and the reminder call, and pass both switches in that same
+`create_job`/`update_job` call - otherwise the prescreen call (on by default)
+starts with the next invite, and `notes` says so. Calls go to invited
+candidates only; per-candidate calls (status, scheduling, the number dialled)
+are in the `serin-candidate-outreach` skill.
 
 ## Generating interview objectives
 
@@ -260,12 +340,14 @@ department or industry.
    score reflects that objective's own value.
 3. The highest and lowest importance differ by at least **6.0**.
 
-**Show the recruiter** the active set - P1-P5 (P1-P3 for an interview under 20
-minutes) with importance and difficulty - and list each one's Alternative as a
-swap-in, exactly as the website's objective picker does. Ask whether to keep,
-swap or change any; apply their edits (re-check the Phase 3 rules if scores
-change). Then pass **only the final active set**, most critical first, as
-`objectives` with `objectives_approved=true` (the alternatives aren't stored).
+**Show the recruiter** P1-P5 with importance and difficulty, each with its
+Alternative as a swap-in, exactly as the website's objective picker does, and
+say which are used now: the top 3 for an interview under 20 minutes, all 5
+otherwise (the rest come into use if the interview is lengthened). Ask whether
+to keep, swap, reorder or change any; apply their edits (re-check the Phase 3
+rules if scores change). Then pass the final ranking of **5**, most critical
+first, as `objectives` and the **5** not picked as `alternative_objectives`,
+with `objectives_approved=true`. Both are stored.
 
 ## Errors
 
@@ -291,7 +373,20 @@ change). Then pass **only the final active set**, most critical first, as
   wasn't returned by `search_locations`. Never guess one.
 - `"Location lookup is not configured: GOOGLE_MAPS_API_KEY is not set"` — the
   server operator hasn't set up location search; tell the recruiter.
-- `"Provide exactly 5 interview objectives for a N-minute interview ..."`,
+- `"Add pre-application screening questions before turning on the prescreen
+  phone call."` — `prescreen_call_enabled=true` on a job without enabled
+  screening questions; add questions in the same call or leave it off.
+- `"Screening question N: ..."` — a filter the dashboard can't express (e.g. a
+  number as a yes/no question's `expectedAnswer`, or `numericOperator`
+  without `expectedAnswer`); fix it with the table in "Pre-application
+  screening". Also `"At least 1 screening questions are required..."`,
+  `"Maximum 10 screening questions allowed"`, `"Maximum 3 text screening
+  questions allowed"`, `"All screening questions must
+  have question text"`, `"Numeric expected values must be non-negative finite
+  numbers"`.
+- `"Provide exactly 5 ranked interview objectives ..."`, `"Provide exactly 5
+  alternative_objectives with `objectives` ..."`, `"Send
+  `alternative_objectives` together with the 5 ranked `objectives`"`,
   `"Application deadline is required"`, `"Application deadline must be in the
   future"`, `"Interview objectives are required to publish a job"`,
   `"Maximum published jobs limit reached (10)..."`, `"You can add up to N custom

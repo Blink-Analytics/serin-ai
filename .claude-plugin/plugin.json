@@ -1,8 +1,8 @@
 {
   "name": "serin-ai",
   "displayName": "Serin AI",
-  "version": "1.0.3",
-  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, candidate sourcing and outreach.",
+  "version": "1.0.5",
+  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, candidate sourcing, outreach and automated phone calls; candidates can search jobs, apply and manage their resumes.",
   "author": {
     "name": "Serin Labs",
     "url": "https://serin-ai.com/"
@@ -13,5 +13,5 @@
   "privacyPolicyUrl": "https://serin-ai.com/privacy-ai-policy",
   "termsOfServiceUrl": "https://serin-ai.com/terms",
   "icon": "./assets/icon.png",
-  "keywords": ["recruiting", "jobs", "applicants", "interviews", "serin"]
+  "keywords": ["recruiting", "jobs", "applicants", "interviews", "job search", "serin"]
 }

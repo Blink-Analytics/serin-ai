@@ -463,8 +463,15 @@ Give the user, in this order:
    **Contact audit before you reply:** for every person you show, check each Contact field is filled or "-",
    no link in their record is missing from the reply, and the phone count matches the coverage line. Fix gaps
    first. If you have no file tool, the Contact lines in your reply are the full record: do not skip any
-   contact field because there is no JSON file.
-4. A JSON file (`sourcing-result.json`) with this shape, so another tool can use it:
+   contact field because there are no files.
+4. **Three files** with the same people, the same order and the same counts as the reply, and name them at
+   the end of the reply: `sourcing-shortlist.html` (to read), `sourcing-result.csv` (to sort and share in a
+   spreadsheet) and `sourcing-result.json` (for tools). With no file tool, skip them and say so in one line;
+   paste the HTML as a code block only if the recruiter asks for it.
+
+### `sourcing-result.json`
+
+This shape, so another tool can use it:
 
 ```json
 {
@@ -486,8 +493,92 @@ Give the user, in this order:
 }
 ```
 
-The file holds personal data. Keep it local and do not upload it anywhere without the user's say-so.
-`serin_user_id` is internal (it is how you invite a Serin candidate); keep it in the file, never in the reply.
+`serin_user_id` is internal (it is how you invite a Serin candidate); keep it in the JSON, never in the reply,
+the HTML or the CSV.
+
+### `sourcing-shortlist.html`
+
+One self-contained page the recruiter opens in a browser and can print: inline CSS only, **no scripts, no
+external fonts, stylesheets, images or trackers** (it must open offline and send nothing anywhere). Sections, in
+this order:
+
+1. **Header**: a small tag line `Serin sourcing report · <date>`, the job title and "<X> reachable candidates",
+   a line with the company, location and salary, the line "Ranked recommendations based on public evidence. No
+   invitations or messages sent.", and stat chips: reachable, full matches, partial matches, phones published.
+2. **Approved criteria**: a two-column `<dl>` (Title variants, Must-have skills, Location, Experience,
+   Exclusions; for students also Schools and Batch), plus one line on nice-to-haves and what still needs checking.
+3. **Coverage and limits**: the coverage line split by channel (Serin, Web, Reachable), what was skipped and why,
+   the ranking rule (fewest unmet filters, then score, then name, with the score parts) and how experience was
+   counted.
+4. **Full matches**, then **Partial matches** (`<h2>` each, with one line saying what the block means): one
+   `<article>` per person with a one-row table (Rank, Name with the Source badges under it, Title / company,
+   Years / location, Why fit, Not met (one unmet filter per line, or "—"), Score as `N/100`) and under it the
+   **Contact** block with every field of the chat's Contact line (Email with source and confidence, Phone with
+   source or "not published", LinkedIn, GitHub, Portfolio or site, Resume, Other links; "—" for an empty field),
+   a highlighted **Check:** line with `notes`, and **Evidence:** links (`Source 1 · Source 2`).
+5. **Secondary lists**: also reachable, unconfirmed email ("check before use"), no email found (with the routes
+   tried) - each person with the same Contact block, or "none" for an empty list.
+6. **Footer**: the `notice` text and the two questions from step 7, with the rows numbered as in the reply.
+
+Safety, because the values come from web pages and resumes: **HTML-escape every value** you insert (`&`, `<`,
+`>`, `"`, `'`), so a headline or note can never add markup; put only `http://` or `https://` URLs in `href`
+(show anything else as plain text), each link with `target="_blank" rel="noopener noreferrer"`; and never put
+`serin_user_id`, or which company or job a `serin_applicant_other_org` candidate applied to, in the page (the
+badge says only "Serin · applied to a similar role").
+
+Use this skeleton and style so every report looks the same (fill in the `…`; repeat `<article>` per person):
+
+```html
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N candidates — JOB TITLE</title><style>
+:root{color-scheme:light}*{box-sizing:border-box}body{font:15px/1.55 system-ui,"Segoe UI",sans-serif;background:#f4f6fa;color:#172335;margin:0;padding:32px}
+main{max-width:1320px;margin:auto}header{background:#112b41;color:#fff;padding:32px;border-radius:16px}h1{font-size:32px;line-height:1.2;margin:6px 0 16px}
+h2{margin:34px 0 12px}a{color:#075d91;overflow-wrap:anywhere}header p{margin:8px 0}.tag{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#a9d7ef}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}.stats span{background:#24445c;padding:10px 16px;border-radius:8px}
+.panel{background:#fff;border:1px solid #dce3ec;padding:22px;border-radius:12px;margin-top:18px}.criteria{display:grid;grid-template-columns:145px 1fr;gap:8px 12px}
+.criteria dt{font-weight:700}.criteria dd{margin:0}.coverage{font-size:13px;color:#405168}.muted{color:#59697d}
+.candidate{background:#fff;border:1px solid #d7e0eb;border-radius:12px;margin:18px 0;overflow:hidden;break-inside:avoid}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th{background:#eaf0f6;font-size:11px;text-transform:uppercase;text-align:left;padding:12px}
+td{padding:15px 12px;vertical-align:top;font-size:13px}th:nth-child(1){width:5%}th:nth-child(2),th:nth-child(3){width:16%}th:nth-child(4){width:12%}
+th:nth-child(5){width:25%}th:nth-child(6){width:18%}th:nth-child(7){width:8%}.rank{font-size:22px;font-weight:750;color:#075d91}
+small{display:block;color:#536479;font-size:11px;margin-top:6px}.contact{border-top:1px solid #e5eaf0;padding:16px 22px;font-size:13px;background:#fcfdff}
+.contact p{margin:8px 0}.notes{background:#fff5df;padding:10px;border-radius:6px}footer{margin:30px 0}
+@media(max-width:800px){body{padding:12px}.candidate{overflow:auto}table{min-width:980px}.contact{min-width:600px}.criteria{grid-template-columns:1fr}}
+@media print{body{background:#fff;padding:0}header{color:#000;background:#eaf0f6}.tag{color:#405168}.stats span{background:#e0e7ed}a{color:#172335}h2{break-after:avoid}}
+</style></head><body><main>
+<header><div class="tag">Serin sourcing report · DATE</div><h1>JOB TITLE<br>X reachable candidates</h1><p>COMPANY · LOCATION · SALARY</p>
+<p>Ranked recommendations based on public evidence. No invitations or messages sent.</p>
+<div class="stats"><span><b>X</b> reachable</span><span><b>F</b> full matches</span><span><b>Q</b> partial matches</span><span><b>P</b> phones published</span></div></header>
+<section class="panel"><h3>Approved criteria</h3><dl class="criteria"><dt>Title variants</dt><dd>…</dd><dt>Must-have skills</dt><dd>…</dd><dt>Location</dt><dd>…</dd><dt>Experience</dt><dd>…</dd><dt>Exclusions</dt><dd>…</dd></dl></section>
+<section class="panel coverage"><h3>Coverage and limits</h3><p><b>Serin:</b> …</p><p><b>Web:</b> …</p><p><b>Skipped:</b> …</p><p><b>Ranking:</b> …</p></section>
+<h2>Full matches</h2><p class="muted">No known role, location or experience miss.</p>
+<article class="candidate"><table><thead><tr><th>Rank</th><th>Name / source</th><th>Title / company</th><th>Years / location</th><th>Why fit</th><th>Not met</th><th>Score</th></tr></thead>
+<tbody><tr><td class="rank">1</td><td><strong>NAME</strong><small>Web · GitHub · Serin · profile</small></td><td>TITLE<small>COMPANY</small></td><td>YEARS<small>LOCATION</small></td><td>WHY FIT</td><td>—</td><td>94/100</td></tr></tbody></table>
+<div class="contact"><strong>Contact</strong><p><b>Email:</b> … (source; confidence)<br><b>Phone:</b> … (source) or not published<br><b>LinkedIn:</b> <a href="https://…" target="_blank" rel="noopener noreferrer">https://…</a><br><b>GitHub:</b> —<br><b>Portfolio or site:</b> —<br><b>Resume:</b> —<br><b>Other links:</b> —</p>
+<p class="notes"><b>Check:</b> NOTES</p><p><b>Evidence:</b> <a href="https://…" target="_blank" rel="noopener noreferrer">Source 1</a></p></div></article>
+<h2>Partial matches</h2><p class="muted">Ranked lower; the unmet filters are named.</p>
+<section class="panel"><h3>Secondary lists</h3><p><b>Also reachable:</b> …</p><p><b>Unconfirmed email:</b> …</p><p><b>No email found:</b> …</p></section>
+<footer class="panel"><p>NOTICE</p><p><b>Which of these people should I invite to interview for this job?</b> Reply with the candidate numbers.</p><p><b>Or should I source more candidates for this job?</b></p></footer>
+</main></body></html>
+```
+
+### `sourcing-result.csv`
+
+One row per person in every list (main table first, then the secondary lists), UTF-8 **with a byte-order mark**
+so Excel shows non-Latin names and currency signs, comma-separated with standard quoting. Columns, in this order:
+
+`tier, rank, score, name, source, current_title, current_company, school, batch, years_experience, location,
+why_fit, unmet, email, email_source, email_confidence, phone, phone_source, linkedin_url, github_url, site_url,
+resume_url, other_links, notes`
+
+`source` holds the Source badges and `unmet` / `other_links` the items, each joined with `; `. Empty values are
+empty cells. **Start any cell that begins with `=`, `+`, `-` or `@` with a `'`** so a spreadsheet never runs it
+as a formula (this also keeps a phone such as `+91 98765 43210` from being turned into a number). No
+`serin_user_id` in the CSV. If the recruiter asks for an Excel file and you have a spreadsheet tool, also write
+`sourcing-result.xlsx` with the same columns; the CSV is always written.
+
+The three files hold personal data. Keep them local and do not upload or share them anywhere without the user's
+say-so.
 
 ## 7. End with two questions: invite, or source more
 
@@ -506,9 +597,19 @@ use. Then:
 - For the people they name, call `invite_candidate(job_id, candidate_user_id=<serin_user_id>)` for a Serin
   candidate (their exact account), or `invite_candidate(job_id, email=<that person's high-confidence email>)`
   for a web find, without `confirm`. This only creates a preview. Follow the outreach module's display-once rule. The invite
-  email is the same template for everyone, so after showing the preview and the list of names and addresses
-  you can ask once: "Send these N invites?" and call again with `confirm=true` for each person only after an
-  explicit yes that covers them. A partial yes ("just the first two") covers only those.
+  email is the same template for everyone, so after showing the preview and the list of names, addresses
+  **and phone numbers** you can ask once: "Send these N invites?" and call again with `confirm=true` for each
+  person only after an explicit yes that covers them. A partial yes ("just the first two") covers only those.
+- **Phones go with the invite automatically.** For a web find whose record has a phone, pass it as
+  `phone=` on both the preview and the confirm call, without asking first: it is kept on the application
+  (the number Serin's prescreen or reminder call dials, when the job has calls on) and becomes the profile
+  phone of the account the invite creates. It must be in international form (`+<country code> <number>`).
+  If it was published without a country code, add one only when the person's stated location makes the
+  country certain (e.g. a 10-digit Indian mobile starting with 6-9 for someone located in India: `+91`);
+  otherwise list the number as found and ask the recruiter once for the country code with the "Send these N
+  invites?" question, and send without `phone` if they don't know it. Never change or invent digits. For a
+  Serin candidate don't pass `phone`: the invite already uses the number on their account. A person with no
+  phone is invited without one (the call is then skipped).
 - **After the invites are sent**, report the result (who was invited, anything that failed) and end that
   message by asking again: **"Do you want me to source more candidates for this job?"** Ask this even when the
   recruiter only asked to invite.
@@ -558,3 +659,5 @@ Before you hand over the list, check:
 - Nobody who already has an application for this job is in any list (step 3b, every page read).
 - Your last message ends with both questions (who to invite, or source more), and nobody has been invited or
   contacted yet.
+- The HTML, CSV and JSON files hold the same people in the same order as the reply, with the same counts; every
+  value in the HTML is escaped and every link in it is `http(s)`; no `serin_user_id` in the HTML or CSV.
