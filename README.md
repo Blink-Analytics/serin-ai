@@ -2,8 +2,9 @@
 
 This repo holds the plugins that connect AI agents (Claude Code, Codex / ChatGPT,
 OpenCode, Cursor and others) to the **Serin MCP server**, Serin's recruiting
-tools for jobs, applicants, interview evaluations, candidate sourcing, outreach
-and web search.
+tools for jobs, applicants, interview evaluations, candidate sourcing, outreach,
+automated phone calls and web search. Candidates can also connect to search the
+Serin job board, apply to jobs and manage their resumes.
 
 The server itself lives in [`serin_mcp`](https://github.com/Blink-Analytics/serin_mcp)
 and runs at `https://mcp.serin-ai.com/mcp`. This repo contains no server code.
@@ -16,7 +17,9 @@ It holds only the packaging each agent needs:
   for example how to preview an email before sending it. Start with
   `skills/using-serin-mcp`.
 
-A Serin recruiter account is required.
+A Serin account is required: a recruiter account for the recruiting tools, or
+a candidate account for job search and applications. Each account sees only the
+tools for its role.
 
 ## Install
 
@@ -50,8 +53,7 @@ Then run `/mcp`, select **serin** and choose **Authenticate**.
 
 Add Serin as a custom MCP connector (in **Plugins → Add → Add custom MCP server**). Use
 `https://mcp.serin-ai.com/mcp` as the server URL and choose OAuth when
-asked how to authenticate. Sign in with your Serin recruiter account when
-prompted.
+asked how to authenticate. Sign in with your Serin account when prompted.
 
 ### OpenCode
 

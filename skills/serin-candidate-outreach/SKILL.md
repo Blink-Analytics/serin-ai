@@ -1,6 +1,6 @@
 ---
 name: serin-candidate-outreach
-description: "Serin candidate outreach module: inviting candidates, emailing them about their application, redo-interview invitations, and adding, screening and inviting sourced prospects"
+description: "Serin candidate outreach module: inviting candidates, emailing them about their application, redo-interview invitations, automated prescreen and interview reminder phone calls, and adding, screening and inviting sourced prospects"
 ---
 
 # Serin: candidate outreach
@@ -9,11 +9,14 @@ Part of the Serin skills - start from `../using-serin-mcp/SKILL.md` for authenti
 
 Tools: `invite_candidate`, `send_application_email`, `redo_interview`,
 `schedule_meeting`, `request_resume_upload`, `add_prospect`,
-`screen_prospect_resume`, `invite_prospect` (and `upload_resume_file`, which only
-the upload card calls).
+`screen_prospect_resume`, `invite_prospect`, `get_candidate_phone_calls`,
+`schedule_candidate_phone_call`, `set_candidate_call_phone` (and
+`upload_resume_file`, which only the upload card calls).
 
-These create applications or meetings or **email candidates**, and an email
-can't be unsent. Every one except `screen_prospect_resume` works in two steps:
+These create applications or meetings, **email candidates** or **phone
+them**, and neither can be undone. Every one that contacts a candidate or
+creates something (all but `screen_prospect_resume`,
+`get_candidate_phone_calls` and `set_candidate_call_phone`) works in two steps:
 call without `confirm` to get a preview (the email itself, or who would be
 added), show it to the recruiter, and call again with `confirm=true` only after
 they explicitly agree. The recipient is always the candidate's email on file.
@@ -77,7 +80,7 @@ email connection or another mail provider.
 
 ## Tools
 
-- **`invite_candidate(job_id, email=None, candidate_user_id=None, label_ids=None, application_deadline_at=None, confirm=False)`**
+- **`invite_candidate(job_id, email=None, candidate_user_id=None, label_ids=None, application_deadline_at=None, confirm=False, phone=None)`**
   — **the default for "add" or "invite" someone** (see above): invites a
   candidate to a job: creates the `invited` application **and emails them
   their interview invite** (if delivery fails nothing is kept).
@@ -93,8 +96,18 @@ email connection or another mail provider.
   confirmation message by asking whether to source more candidates for this job.
   **Ask about labels** before confirming and pass `label_ids` (`[]` for none) -
   see "Ask about labels" above. `application_deadline_at` (ISO, future, not
-  later than the job's) is when the invite link expires. Requires permission to
-  manage the job.
+  later than the job's) is when the invite link expires. **Phone call:** when
+  the job has the prescreen or reminder call on, Serin calls the candidate
+  after the invite - the preview says which call and to which number. If it
+  says there is no number, ask the recruiter once and pass `phone` (with
+  country code). They may not have one: then send without it and the call is
+  skipped. **A number you already hold for the person** - one they published,
+  found while sourcing (`../serin-candidate-sourcing/SKILL.md`) - is passed
+  as `phone` on the preview and the confirm without asking; show it in the
+  preview so the recruiter sees it. `phone` is kept on this application (the
+  number the call dials) and, when the invite creates a new account, saved as
+  that account's profile phone; an existing account's profile number is never
+  changed. Requires permission to manage the job.
 - **`send_application_email(application_id, template, subject=None, body=None, skip_status_update=False, confirm=False)`**
   — emails the candidate about their application using Serin's branded
   templates (`under_review`, `accepted`, `rejected`, `interview_completed`) or a
@@ -192,7 +205,52 @@ email connection or another mail provider.
   interview: `prospect` → `invited` and **emails the invite**. **Two steps** like
   `invite_candidate` (the preview is the email itself). Refused if the
   application isn't a prospect, has no resume, is still being screened, or its
-  score is below the job's threshold.
+  score is below the job's threshold. Its preview also says whether a phone
+  call follows; to give it a number, use `set_candidate_call_phone` before
+  confirming.
+
+### Phone calls (`app/tools/phone_calls.py`)
+
+Serin's AI places two kinds of calls to **invited** candidates, controlled by
+the job's switches (`serin-jobs` skill, "Phone-call settings"): the
+**prescreen call** (asks the job's screening questions) and the **interview
+reminder call** (when the job has a prescreen, only after the candidate passed
+the prescreen call). One call follows each invite automatically; these tools
+are the dashboard's phone-call dialog for one candidate.
+
+- **`get_candidate_phone_calls(application_id, day=None)`** — the number
+  dialled (`phone`), what is happening now (`situation`, `next_call_at`,
+  `attempt`/`max_attempts` - up to 3 tries), which call can be placed next
+  (`allowed_call_types`, `suggested_call_type`, or `blocked_reason`), past calls
+  newest first (`history`: "Prescreen passed", "No answer (1/3)",
+  "Attendance confirmed", ...) and `call_options`: `call_now_available`,
+  `next_slots` (the next 6 times, each `{run_at, label}`) and `days` (each day
+  with calling hours left, `first`-`last`). `day="YYYY-MM-DD"` adds that day's
+  every time in `day_slots`. `prescreen_passed` is the prescreen *call*
+  result (what unlocks the reminder); `screening_passed` is the application's
+  overall screening result. Read only.
+- **`schedule_candidate_phone_call(application_id, when, call_type=None, phone=None, confirm=False)`**
+  — schedules a call or calls right away; replaces a call already scheduled.
+  `when`: `"now"`, a `run_at` from `call_options`, or `"YYYY-MM-DD HH:MM"` in
+  the calling-hours timezone. Only times the dashboard offers are accepted:
+  every 15 minutes inside calling hours, at least 2 minutes ahead, within 14
+  days, before the candidate's deadline - a refusal names the nearest ones.
+  `call_type` defaults to `suggested_call_type`. `phone` sets the number
+  dialled for this application, together with the call. **Two steps:** the
+  preview says who, which number, which call and when (and which scheduled
+  call it replaces); `confirm=true` only after an explicit yes. Each answered
+  call uses 1 credit.
+- **`set_candidate_call_phone(application_id, phone)`** — sets the number the
+  calls dial for this candidate on this job, without placing a call (e.g.
+  after "wrong number", or before the call that follows an invite). Never
+  changes the candidate's own profile number. No confirm step (no one is
+  contacted).
+
+**Offering times:** say the calling hours once (`calling_hours`), then offer
+"Call immediately" (when `call_now_available`) plus the labels in
+`next_slots`. If the recruiter wants another day, list `days` by their window
+and fetch that day with `day=...`. Use the labels as given (they are in the
+calling-hours timezone); never make up a time.
 
 ## Flows
 
@@ -241,11 +299,60 @@ for a prospect):
    duration_minutes=...)` — show the invitation and the time, then (after a yes)
    the same call with `confirm=true`; give the recruiter the `join_url`.
 
+**Schedule a phone call for a candidate** ("call Asha tomorrow morning"):
+1. Find the application (`list_job_applications(job_id, search="Asha")`).
+2. `get_candidate_phone_calls(application_id)` (with `day=...` when the
+   recruiter named a day) — if `blocked_reason` is set, tell the recruiter
+   why and stop; if `phone` is empty, ask for a number.
+3. Offer "Call immediately" plus the matching times; then
+   `schedule_candidate_phone_call(application_id, when=<run_at or "now">,
+   phone=<new number, if any>)` — show the preview.
+4. Only after an explicit yes: the same call with `confirm=true`.
+
+**Did they pass the phone prescreen? / What happened on the call?**
+`get_candidate_phone_calls(application_id)` — read `situation` and
+`history`. For the answers they gave, `get_application_detail` returns
+`prescreen_answers`.
+
 **Invite a specific candidate to apply:**
 1. `list_organization_jobs(search=...)` to find the `job_id`.
 2. `invite_candidate(job_id, candidate_user_id)`.
 
 ## Errors
+
+Phone calls (`get_candidate_phone_calls`, `schedule_candidate_phone_call`,
+`set_candidate_call_phone`):
+
+- `"Calls are only placed for invited candidates."` / `"No call is set up for
+  this job: ..."` / `"The prescreen was already passed and reminder calls are
+  off for this job."` — nothing can be placed; the job switches are changed
+  with `update_job` (`serin-jobs`).
+- `"A reminder call needs the candidate to pass the prescreen call first."` /
+  `"Reminder calls are off for this job."` / `"The prescreen call is off for
+  this job, or the job has no prescreen questions."` / `"The candidate already
+  passed the prescreen call."` — the asked-for `call_type` isn't allowed now;
+  use `suggested_call_type` or change the job's switches.
+- `"The candidate has no phone number on file."` — ask the recruiter for one
+  and pass `phone`. `"Please enter a valid phone number with country code"` —
+  the number didn't parse.
+- `"Pick a time at least 2 minutes from now. ..."` / `"That time is outside
+  calling hours. ..."` / `"Calls start every 15 minutes from ..."` / `"Pick a
+  time within the next 14 days. ..."` / `"That time is after the interview
+  deadline."` — offer one of the nearest times the message names.
+- `"A call is in progress right now. Try again when it ends."`, `"All call
+  attempts have been used for this candidate."`, `"The prescreen was already
+  answered."`, `"The candidate asked not to be called."`, `"The job is closed
+  or unpublished."`, `"Calls are paused right now. Please try again later."`,
+  `"Too many changes for this candidate. Please try again in a while."` — from
+  the call queue; tell the recruiter.
+- `"... may or may not have been scheduled ..."` — the outcome is unknown:
+  check `get_candidate_phone_calls` before trying again (repeating "now" could
+  call twice).
+- `"The candidate's phone calls could not be loaded right now."` / `"The call
+  could not be scheduled right now. ..."` — phone calls are unavailable;
+  nothing was changed.
+
+Invites, emails and prospects:
 
 - `"Labels not chosen yet. Before creating this application, ask the
   recruiter..."` — from `invite_candidate` / `add_prospect` with `confirm=true`

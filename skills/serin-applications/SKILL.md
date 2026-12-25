@@ -51,8 +51,10 @@ candidates by interview state.
 - **`get_application_detail(application_id)`** — one application: candidate
   profile (name, email, phone), application fields (status, notes, feedback,
   deadline, labels, resume URL), resume screening score and reasoning,
-  pre-screening answers, and the full primary-attempt `evaluation`: score,
-  components, recommendation, overall rating, summary, integrity (flags,
+  pre-screening answers (`prescreen_answers`: each question, the answer and
+  whether it passed its filter - a free-form text answer is in the candidate's
+  own words and has no filter; `prescreen_passed` overall), and the full
+  primary-attempt `evaluation`: score, components, recommendation, overall rating, summary, integrity (flags,
   AI-assistance signal) and per-objective scores. Use `get_interview_session`
   for the evidence behind them.
 - **`compare_candidates(application_ids)`** — 2 to 6 candidates for the **same

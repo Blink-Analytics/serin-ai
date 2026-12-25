@@ -1,14 +1,14 @@
 {
   "name": "serin-ai",
   "displayName": "Serin AI",
-  "version": "1.0.3",
-  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, candidate sourcing and outreach. Runs on the hosted Serin MCP server with browser sign-in, no API key to paste.",
+  "version": "1.0.5",
+  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, candidate sourcing, outreach and automated phone calls; candidates can search jobs, apply and manage their resumes. Runs on the hosted Serin MCP server with browser sign-in, no API key to paste.",
   "author": {
     "name": "Serin Labs",
     "url": "https://serin-ai.com/"
   },
   "homepage": "https://serin-ai.com/",
   "repository": "https://github.com/Blink-Analytics/serin-ai",
-  "keywords": ["recruiting", "jobs", "applicants", "interviews", "serin", "mcp"],
+  "keywords": ["recruiting", "jobs", "applicants", "interviews", "job search", "serin", "mcp"],
   "logo": "assets/icon.png"
 }

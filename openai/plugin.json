@@ -1,16 +1,17 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "serin-mcp",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "author": {
     "name": "Serin Labs"
   },
-  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, candidate sourcing and outreach.",
+  "description": "Manage Serin recruiting workflows with organization-scoped jobs, applications, interview evaluations, candidate sourcing, outreach and automated phone calls; candidates can search jobs, apply and manage their resumes.",
   "keywords": [
     "recruiting",
     "jobs",
     "applicants",
     "interviews",
+    "job search",
     "serin"
   ],
   "extensions": {
@@ -26,8 +27,8 @@
         "supportURL": "https://serin-ai.com/contact",
         "privacyPolicyURL": "https://serin-ai.com/privacy-ai-policy",
         "termsOfServiceURL": "https://serin-ai.com/terms",
-        "shortDescription": "Manage jobs and applicants",
-        "longDescription": "Serin is an AI interviewing and recruiting platform. This plugin lets recruiters and hiring teams manage recruiting for their organization. Find, create, and update job postings and your organization profile; review applications and organize them with your organization's labels; compare candidates using returned interview evidence; inspect interview reports; and summarize the recruiting pipeline. Source candidates from Serin's opted-in talent network and public profiles, then review the shortlist before choosing whom to invite; add sourced prospects with their resumes, schedule meetings with candidates, and preview candidate invitations, emails, job deletion, and bulk application changes before confirming them. Interview assessments support human review; hiring decisions remain with the recruiter. Requires a Serin recruiter account. Access is limited to the organization selected during sign-in and consent. Requested recruiting data is returned to ChatGPT or Codex to answer your request.",
+        "shortDescription": "Hire talent or apply to jobs",
+        "longDescription": "Serin is an AI interviewing and recruiting platform. Recruiters can find, create and update job postings, screening questions and their organization profile; review applications and organize them with labels; compare candidates using interview evidence; inspect interview reports; and summarize the pipeline. Source candidates from Serin's opted-in talent network and public profiles and review the shortlist before inviting; add prospects, schedule meetings and automated prescreen or reminder calls, and preview invitations, emails, calls, job deletion and bulk changes before confirming them. Interview assessments support human review; hiring decisions remain with the recruiter. Candidates can search the job board, read postings, apply with a profile or new resume, and manage their profile resumes. Each account sees only its role's tools; recruiter access is limited to the organization selected during sign-in. Requested data is returned to ChatGPT or Codex to answer your request.",
         "defaultPrompt": [
           "Show my organization's open jobs in Serin.",
           "Help me compare applicants for my job in Serin.",
@@ -91,7 +92,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Version 1.0.3. New: candidate sourcing now searches Serin's own candidates before the web - candidates who chose to be found by recruiters on Serin, and applicants to the organization's other similar jobs - with two read-only tools: search_serin_candidates and read_candidate_resumes (resume text for candidates in that job's pool only). Results are merged with web finds into one shortlist with source labels; the recruiter still chooses whom to invite. Applicants to other organizations' jobs appear only if they opted in, and only as 'applied to a similar role', never the organization or job. Candidates already hired through Serin are never shown. Privacy policy updated to v1.7 (Sections 6.1a and 7A). The listing, category and organization-scoped access are otherwise unchanged."
+        "release_notes": "Version 1.0.5. New: Serin candidate accounts can now connect. Each account sees only the tools for its role, and recruiters keep the same organization-scoped tools. Candidates can search the Serin job board with its filters (search_jobs), read a full posting and ask about it (get_job_posting), and apply with a resume from their profile or a new upload (apply_to_job, previewed first and submitted only after the candidate confirms; the result links to the interview when it can start). Candidates can also manage the up to 3 resumes on their profile: list them, add one, remove one (previewed first, with a warning when an application used it) and choose the primary one. New resumes are uploaded through an upload card or a one-time link. For recruiters, screening questions can now also be free-form text questions (up to 3). The recruiter listing, category and organization-scoped access are unchanged."
       }
     }
   }
